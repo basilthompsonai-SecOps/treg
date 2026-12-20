@@ -1,0 +1,24 @@
+# Local self-hosted treg: docker compose up -d --build
+# Dashboard: http://localhost:18790   Data: the treg-data volume (SQLite at /data/treg.db).
+name: treg
+
+services:
+  treg:
+    build: .
+    image: treg:local
+    restart: unless-stopped
+    env_file: .env.docker          # TREG_SECRET_KEY and TREG_SESSION_SECRET (git-ignored)
+    environment:
+      PORT: "18790"
+      TREG_DATABASE_URL: sqlite+aiosqlite:////data/treg.db
+      TREG_PUBLIC_URL: http://localhost:18790
+      # Sign-in codes come back on screen instead of by email. Only works with SQLite, and the
+      # port below is bound to this PC only. Turn off before exposing treg to a network.
+      TREG_EMAIL_DEV_MODE: "true"
+    ports:
+      - "127.0.0.1:18790:18790"
+    volumes:
+      - treg-data:/data
+
+volumes:
+  treg-data:
